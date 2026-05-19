@@ -1,0 +1,167 @@
+:root {
+    --bg-dark-main: #121212;        /* Negro profundo de fondo */
+    --bg-dark-card: #1e1e1e;        /* Gris grafito premium para tarjetas */
+    --bg-dark-input: #2d2d2d;       /* Gris claro para campos */
+    --brand-yellow: #ffcc00;        /* Amarillo corporativo */
+    --brand-yellow-hover: #e6b800;  /* Amarillo hover */
+    --success-green: #00e676;       /* Verde Esmeralda neón para depósitos */
+    --danger-red: #ff1744;          /* Rojo Neón vivo para retiros */
+    --text-muted-light: #cbd5e1;    /* Gris claro de alta visibilidad */
+    --card-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+body {
+    background-color: var(--bg-dark-main);
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+}
+
+.text-yellow { color: var(--brand-yellow) !important; }
+.text-success-green { color: var(--success-green) !important; }
+.text-danger-red { color: var(--danger-red) !important; }
+
+/* Textos legibles */
+.text-light-muted {
+    color: var(--text-muted-light) !important;
+}
+
+/* Navbar */
+.navbar {
+    background-color: #0a0a0a !important;
+    border-bottom: 3px solid var(--brand-yellow);
+    padding: 0.8rem 0;
+}
+
+.btn-outline-yellow {
+    color: var(--brand-yellow);
+    border-color: var(--brand-yellow);
+    background-color: transparent;
+    transition: all 0.2s;
+}
+
+.btn-outline-yellow:hover {
+    background-color: var(--brand-yellow);
+    color: #121212;
+    font-weight: bold;
+}
+
+/* Estilos de Tarjetas  */
+.login-card, .data-card {
+    background-color: var(--bg-dark-card) !important;
+    border: 1px solid #333333 !important;
+    box-shadow: var(--card-shadow) !important;
+}
+
+/* Displays e Inputs */
+.pin-display {
+    background-color: var(--bg-dark-input) !important;
+    color: var(--brand-yellow) !important;
+    border: 2px solid #444444 !important;
+}
+
+.form-select, .form-control {
+    background-color: var(--bg-dark-input) !important;
+    color: #ffffff !important;
+    border: 1px solid #444444 !important;
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: var(--brand-yellow) !important;
+    box-shadow: 0 0 0 0.25rem rgba(255, 204, 0, 0.25) !important;
+}
+
+/* Teclado numérico interactivo ATM  */
+.pin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    max-width: 290px;
+    margin: 15px auto;
+}
+
+.btn-pin {
+    height: 65px;
+    width: 65px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    border-radius: 50% !important;
+    background-color: var(--bg-dark-input) !important;
+    border: 2px solid #444444 !important;
+    color: #ffffff !important;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.btn-pin:active, .btn-pin:hover {
+    background-color: var(--brand-yellow) !important;
+    color: #121212 !important;
+    border-color: var(--brand-yellow) !important;
+    transform: scale(1.05);
+}
+
+/* Caja de Balance */
+.balance-box {
+    background: linear-gradient(135deg, #1e1e1e, #0a0a0a);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 2.2rem;
+    box-shadow: var(--card-shadow);
+    border-left: 5px solid var(--brand-yellow);
+    border-top: 1px solid #333333;
+    border-right: 1px solid #333333;
+    border-bottom: 1px solid #333333;
+}
+
+/* Botón Amarillo Principal */
+.btn-yellow {
+    background-color: var(--brand-yellow) !important;
+    color: #121212 !important;
+    border: none;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.btn-yellow:hover {
+    background-color: var(--brand-yellow-hover) !important;
+}
+
+/* Gráficas y Contenedores */
+.chart-container {
+    position: relative;
+    height: 250px;
+    width: 100%;
+}
+
+/* Tablas */
+.table-dark {
+    background-color: var(--bg-dark-card) !important;
+}
+
+.table th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #444444 !important;
+}
+
+.table td {
+    border-bottom: 1px solid #333333 !important;
+    background-color: var(--bg-dark-card) !important;
+}
+
+.header-row {
+    background-color: #161616 !important;
+}
+
+.badge-status {
+    background-color: rgba(0, 230, 118, 0.15) !important;
+    color: var(--success-green) !important;
+    border: 1px solid rgba(0, 230, 118, 0.3);
+    font-weight: 600;
+}
+
+.x-small { font-size: 0.75rem; }
+footer { background-color: #0a0a0a !important; border-top: 2px solid #333333; }

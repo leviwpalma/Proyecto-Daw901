@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es" ng-app="bancoApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon Bank</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body ng-controller="BancoController">
+
+    <div class="container my-5" ng-if="!sesionActiva">
+        <div class="row justify-content-center">
+            <div class="col-md-4 text-center">
+                <div class="card p-4 shadow-lg border-0 rounded-4 mt-5 login-card">
+                    <i class="fa-solid fa-building-columns text-yellow display-4 mb-3"></i>
+                    <h3 class="fw-bold text-white">Pokémon Bank</h3>
+                    <p class="text-light-muted small">Ingrese su PIN de seguridad de 4 dígitos</p>
+
+                    <div class="form-control form-control-lg text-center fw-bold fs-3 mb-4 pin-display shadow-sm" style="letter-spacing: 8px; height: 55px;">
+                        {{ pinVisual }}
+                    </div>
+
+                    <div class="pin-grid">
+                        <button class="btn btn-pin shadow-sm" ng-repeat="num in [1,2,3,4,5,6,7,8,9]" ng-click="presionarNumero(num)">{{num}}</button>
+                        <button class="btn btn-pin text-danger shadow-sm" ng-click="limpiarPIN()"><i class="fa-solid fa-trash-can fs-5"></i></button>
+                        <button class="btn btn-pin shadow-sm" ng-click="presionarNumero(0)">0</button>
+                        <button class="btn btn-pin text-yellow shadow-sm" ng-click="verificarPIN()"><i class="fa-solid fa-circle-check fs-5"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div ng-if="sesionActiva">
+        <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold text-white" href="#"><i class="fa-solid fa-building-columns text-yellow me-2"></i>Pokémon Bank - Banca en Línea</a>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-danger px-3 fw-bold" ng-click="resetearDatos()">
+                        <i class="fa-solid fa-rotate me-1"></i> Resetear Datos
+                    </button>
+                    <button class="btn btn-sm btn-outline-yellow px-3 fw-bold" ng-click="cerrarSesion()">
+                        <i class="fa-solid fa-right-from-bracket me-1"></i> Salir
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container my-5">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="balance-box mb-4">
+                        <span class="text-white small text-uppercase fw-bold tracking-wide">Balance Neto Disponible</span>
+                        <h1 class="display-5 fw-bold text-yellow mt-1">${{ cuenta.saldo | number: 2 }}</h1>
+                        <p class="mb-0 small text-light-muted mt-2"><i class="fa-solid fa-user text-yellow me-2"></i>Cuenta: <span class="text-white fw-semibold">{{ cuenta.usuario }}</span></p>
+                    </div>
+
+                    <div class="card p-4 border-0 shadow-sm rounded-4 data-card">
+                        <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-money-bill-transfer text-yellow me-2"></i>Efectuar Transacción</h5>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-white">Tipo de Operación</label>
+                            <select class="form-select shadow-sm" ng-model="nuevaTransaccion.tipo">
+                                <option value="Deposito">Depósito (+)</option>
+                                <option value="Retiro">Retiro (-)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-white">Monto ($)</label>
+                            <input type="number" class="form-control shadow-sm" placeholder="0.00 (Máx. $10,000)" ng-model="nuevaTransaccion.monto" min="0.01" max="10000">
+                        </div>
+
+                        <button class="btn btn-yellow w-100 fw-bold py-2.5 mt-2 shadow-sm" ng-click="ejecutarTransaccion()">
+                            <i class="fa-solid fa-bolt me-2"></i>Aplicar Movimiento Bancario
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card p-4 border-0 shadow-sm rounded-4 h-100 d-flex flex-column justify-content-between data-card">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold text-white mb-0"><i class="fa-solid fa-chart-pie text-yellow me-2"></i>Análisis Estadístico</h5>
+                                <button class="btn btn-sm btn-outline-yellow fw-bold shadow-sm" ng-click="exportarPDF()">
+                                    <i class="fa-solid fa-file-pdf me-1"></i> Descargar PDF
+                                </button>
+                            </div>
+                            <p class="text-light-muted small">Proporción acumulada en tiempo real de depósitos versus retiros efectuados.</p>
+                        </div>
+                        
+                        <div class="chart-container my-auto">
+                            <canvas id="bancoChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card p-4 border-0 shadow-sm rounded-4 data-card">
+                        <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-clock-rotate-left text-muted me-2"></i>Historial Reciente de Movimientos</h5>
+                        <div class="table-responsive">
+                            <table class="table align-middle text-center table-dark mb-0">
+                                <thead>
+                                    <tr class="small header-row">
+                                        <th class="text-white py-3">Fecha y Hora</th>
+                                        <th class="text-white py-3">Descripción del Movimiento</th>
+                                        <th class="text-white py-3">Monto</th>
+                                        <th class="text-white py-3">Estado de Transacción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="mov in cuenta.historial">
+                                        <td class="text-light-muted small">{{ mov.fecha }}</td>
+                                        <td class="fw-bold text-white text-start ps-4">
+                                            <i class="fa-solid me-2" ng-class="mov.tipo === 'Deposito' ? 'fa-circle-arrow-down text-success-green' : 'fa-circle-arrow-up text-danger-red'"></i>
+                                            {{ mov.tipo === 'Deposito' ? 'Depósito Bancario' : 'Retiro de Efectivo' }}
+                                        </td>
+                                        <td class="fw-bold" ng-class="mov.tipo === 'Deposito' ? 'text-success-green' : 'text-danger-red'">
+                                            {{ mov.tipo === 'Deposito' ? '+' : '-' }}${{ mov.monto | number:2 }}
+                                        </td>
+                                        <td><span class="badge badge-status px-3 py-1.5 rounded-pill">Procesado</span></td>
+                                    </tr>
+                                    <tr ng-if="cuenta.historial.length === 0">
+                                        <td colspan="4" class="text-white py-3">No hay transacciones registradas en este período.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer class="text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-1 fw-bold text-uppercase small tracking-wide text-yellow">Universidad Don Bosco</p>
+            <div style="width: 30px; height: 2px; background-color: #ffcc00; margin: 8px auto;"></div>
+            <p class="mb-0 text-light-muted x-small fw-semibold">&copy; 2026 - Proyecto </p>
+        </div>
+    </footer>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
